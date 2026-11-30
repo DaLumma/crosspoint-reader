@@ -6,6 +6,7 @@
 #include <Logging.h>
 
 #include <cstdio>
+#include <string>
 
 namespace kana {
 namespace {
@@ -25,11 +26,12 @@ int PracticeConfig::selectedKanaCount() const {
 }
 
 void PracticeConfig::load() {
-  char buffer[64];
-  if (Storage.readFileToBuffer(CONFIG_PATH, buffer, sizeof(buffer)) == 0) return;
+  // One short line; the cap keeps a damaged file from costing more than that.
+  std::string text;
+  if (!Storage.readFileToString("KANA", CONFIG_PATH, 64, text)) return;
   int version = 0, dir = 0, ans = 0, count = 0, keyStyle = 0;
   unsigned hira = 0, kata = 0;
-  const int fields = sscanf(buffer, "%d %d %d %d %x %x %d", &version, &dir, &ans, &count, &hira, &kata, &keyStyle);
+  const int fields = sscanf(text.c_str(), "%d %d %d %d %x %x %d", &version, &dir, &ans, &count, &hira, &kata, &keyStyle);
   if (!((version == 1 && fields >= 6) || (version == CONFIG_VERSION && fields == 7))) {
     LOG_ERR("KANA", "Ignoring unreadable %s", CONFIG_PATH);
     return;
