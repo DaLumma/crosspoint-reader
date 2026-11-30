@@ -152,6 +152,9 @@ void KanaQuizActivity::startRound(const bool missedOnly) {
 }
 
 void KanaQuizActivity::prepareQuestion() {
+  // New keys: a flash left from the previous answer would gray the key now
+  // in the same position.
+  app.clearTapFlash();
   const Question& q = questions[current];
   if (q.kanaPrompt) {
     kana::entryText(q.entry, q.script, prompt, sizeof(prompt));
@@ -403,6 +406,7 @@ void KanaQuizActivity::submitAnswer() {
     correct = entry >= 0 && sameRomaji(static_cast<uint8_t>(entry), q.entry);
   }
 
+  app.clearTapFlash();  // the answer leaves this question's keys
   char kanaText[16];
   kana::entryText(q.entry, q.script, kanaText, sizeof(kanaText));
   lastCorrect = correct;
